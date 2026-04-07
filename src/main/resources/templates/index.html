@@ -1,64 +1,69 @@
 <!doctype html>
-<html lang="en">
-  <head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Best fish</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <style>
-      .image-container {
-          position: relative;
-          display: inline-block;
-      }
-
-      .image-container img {
-          transition: transform 0.3s ease; 
-          width: 100px;
-      }
-
-      .image-container:hover img {
-          transform: scale(4); 
-          z-index: 10; 
-          position: relative;
-      }
+        .image-container img {
+            transition: transform 0.3s ease;
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+        }
+        .image-container img:hover {
+            transform: scale(2.5);
+            z-index: 100;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
     </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1 class="text-center my-4">Рибка на продаж</h1>
-    
-      <a class="btn btn-success" href="/fish/create">Додати рибки</a>
-    
-      <table class="table">
+</head>
+<body>
+<div class="container">
+    <h1 class="text-center my-4">Рибка на продаж</h1>
+
+    <a sec:authorize="hasRole('ADMIN')" class="btn btn-success mb-3" href="/fish/create">Додати рибки</a>
+
+    <table class="table table-hover align-middle">
         <thead>
-          <tr>
+        <tr>
             <th>#</th>
             <th>Товар</th>
             <th>Ціна</th>
             <th>Дата вилову</th>
             <th>Фото</th>
-            <th></th>
-          </tr>
+            <th sec:authorize="hasRole('ADMIN')">Дії</th>
+        </tr>
         </thead>
         <tbody>
-          <tr th:each="fish : ${fishlist}">
+        <tr th:each="fish : ${fishlist}">
             <td th:text="${fish.id}"></td>
             <td th:text="${fish.name}"></td>
-            <td th:text="${fish.price} + '₴'"></td>
+            <td th:text="${fish.price} + ' ₴'"></td>
             <td th:text="${fish.catchDate.toString().substring(0,10)}"></td>
             <td>
-              <div class="image-container">
-                <img th:src="@{'/images/'+${fish.imageFileName}}" alt="..." width="100">
-              </div>
+                <div class="d-flex flex-wrap gap-2 image-container">
+                    <div th:each="image : ${fish.images}">
+                        <img th:src="@{'/images/' + ${image.fileName}}"
+                             class="rounded border shadow-sm">
+                    </div>
+                    <div th:if="${fish.images.isEmpty()}">
+                        <span class="text-muted small">Немає фото</span>
+                    </div>
+                </div>
             </td>
-            <td>
-              <a class="btn btn-danger btn-sm" th:href="@{/fish/delete(id=${fish.id})}" onclick="return confirm('Ви впевнені?')">Прибрати</a> 
+            <td sec:authorize="hasRole('ADMIN')">
+                <a class="btn btn-danger btn-sm" th:href="@{/fish/delete(id=${fish.id})}"
+                   onclick="return confirm('Ви впевнені?')">Прибрати</a>
             </td>
-          </tr>
-        </tbody>   
-      </table>
-    </div>
-   
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  </body>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
 </html>
